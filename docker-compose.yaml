@@ -1,0 +1,32 @@
+services:
+  crisp_controllers:
+    image: crisp_controllers:latest
+    container_name: crisp_controllers
+    build:
+      context: .
+      dockerfile: .docker/Dockerfile
+      args:
+        - ROS_DISTRO=rolling
+        - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+        - DRAKE_VERSION=1.30.0-1
+    environment:
+      - DISPLAY=${DISPLAY}
+      - QT_X11_NO_MITSHM=1
+      - TERM=xterm-256color
+    volumes:
+      - /tmp/.X11-unix:/tml/.X11-unix:rw
+      - ${XAUTHORITY:-$HOME/.Xauthority}:/root/.Xauthority
+      - ./:/root/panda_ws/src/control/crisp_controllers
+    # devices:
+    #   - "dev:/dev"
+    tty: true
+    stdin_open: true
+    privileged: true
+    network_mode: "host"
+    cap_add:
+      - SYS_NICE
+    ulimits:
+      rtprio: 70
+      rttime: -1 # unlimited
+      memlock: 8428281856
+    command: /bin/bash
